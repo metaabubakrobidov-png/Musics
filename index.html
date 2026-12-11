@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MUSIC STUDIO — Oddiy va Qulay Musiqa Studiyasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0c14;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0c14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #312e81;
+      border-radius: 999px;
+    }
+
+    /* Friendly Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e2136;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.75);
+      border: 2px solid #ffffff;
+    }
+
+    /* 3-Octave Big Friendly Piano */
+    .piano-wrap {
+      position: relative;
+      display: flex;
+      height: 185px;
+      min-width: 760px;
+      background: #07080e;
+      padding: 6px;
+      border-radius: 16px;
+      border: 2px solid #262942;
+    }
+    .white-key {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 82%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 10px 10px;
+      margin: 0 1.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      color: #1e293b;
+      transition: transform 0.05s ease, background 0.08s ease, box-shadow 0.08s ease;
+      z-index: 1;
+    }
+    .white-key.active {
+      background: linear-gradient(180deg, #c4b5fd 0%, #22d3ee 95%);
+      transform: translateY(3px);
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.85);
+      color: #09090f;
+    }
+    .black-key {
+      position: absolute;
+      top: 6px;
+      width: 2.9%;
+      height: 58%;
+      background: linear-gradient(180deg, #27253d 0%, #090910 88%, #1e1b4b 100%);
+      border: 1.5px solid #4c1d95;
+      border-radius: 0 0 8px 8px;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 7px;
+      color: #cbd5e1;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.8);
+      transition: transform 0.05s ease, background 0.08s ease, box-shadow 0.08s ease;
+    }
+    .black-key.active {
+      background: linear-gradient(180deg, #9333ea 0%, #06b6d4 100%);
+      transform: translateY(3px);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.95);
+      color: #ffffff;
+    }
+
+    /* Drum Pads & Beat Cells */
+    .drum-pad {
+      transition: transform 0.06s ease, box-shadow 0.08s ease;
+    }
+    .drum-pad.hit {
+      transform: scale(0.94);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.85);
+    }
+    .beat-cell {
+      transition: all 0.08s ease;
+    }
+    .beat-cell.playing {
+      outline: 3px solid #22d3ee;
+      outline-offset: -1px;
+      transform: scale(1.06);
+      z-index: 5;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .rec-pulse {
+      animation: pulseRed 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b0c14] text-slate-100 pb-8">
+
+  <!-- TOP AUDIO UNLOCK BANNER (Disappears once audio is unlocked) -->
+  <div id="audioUnlockBanner" class="bg-gradient-to-r from-purple-700 via-violet-600 to-cyan-600 text-white px-4 py-3 text-center shadow-lg sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3">
+      <span class="text-sm sm:text-base font-bold">🔊 Ovozlar to‘liq va baland ishlashi uchun tugmani bosing:</span>
+      <button id="unlockAudioBtn" class="px-5 py-2 rounded-xl bg-white text-purple-900 font-extrabold text-sm shadow-md hover:bg-cyan-100 transition active:scale-95 cursor-pointer">
+        🔊 OVOZNI YOQISH / BOSHLASH
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 flex flex-col gap-6">
+
+    <!-- HEADER & MAIN TRANSPORT BAR -->
+    <header class="bg-[#151726] border border-purple-500/30 rounded-3xl p-4 sm:p-5 shadow-2xl">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3.5 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-2xl shadow-lg shadow-purple-600/30 shrink-0">
+            🎹
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-purple-400 via-fuchsia-300 to-cyan-400 bg-clip-text text-transparent">
+              MUSIC STUDIO
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">Oddiy va qulay musiqa yaratish studiyasi</p>
+          </div>
+        </div>
+
+        <!-- Big Play / Stop / Record Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="playStopBtn" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base flex items-center gap-2 shadow-lg shadow-emerald-500/30 transition active:scale-95 cursor-pointer">
+            <span id="playStopIcon">▶</span>
+            <span id="playStopLabel">PLAY (Eshitish)</span>
+          </button>
+
+          <button id="recordBtn" class="px-5 py-3 rounded-2xl bg-[#1e2136] hover:bg-red-950/80 border-2 border-red-500/50 text-red-400 font-extrabold text-sm sm:text-base flex items-center gap-2 transition active:scale-95 cursor-pointer">
+            <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+            <span id="recordLabel">YOZISH (REC)</span>
+          </button>
+        </div>
+
+        <!-- Live Sound Visualizer & Master Volume -->
+        <div class="flex items-center gap-3 bg-[#0e101b] border border-slate-800 px-3.5 py-2 rounded-2xl w-full lg:w-auto justify-between lg:justify-end">
+          <canvas id="visualizerCanvas" width="130" height="36" class="rounded-lg bg-[#090a11]"></canvas>
+          <div class="flex items-center gap-2">
+            <span class="text-lg" title="Umumiy ovoz">🔊</span>
+            <input id="masterVolSlider" type="range" min="0" max="100" value="95" class="w-24 sm:w-28" />
+            <span id="masterVolText" class="text-xs font-bold text-cyan-400 w-9">95%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ready Starter Songs Bar -->
+      <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tayyor musiqalar:</span>
+          <button data-preset="pop" class="preset-btn px-3.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/45 border border-purple-500/40 text-xs sm:text-sm font-bold text-purple-200 transition cursor-pointer">
+            🔥 Pop Beat
+          </button>
+          <button data-preset="hiphop" class="preset-btn px-3.5 py-1.5 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/45 border border-cyan-500/40 text-xs sm:text-sm font-bold text-cyan-200 transition cursor-pointer">
+            🎧 Hip-Hop
+          </button>
+          <button data-preset="electro" class="preset-btn px-3.5 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/45 border border-indigo-500/40 text-xs sm:text-sm font-bold text-indigo-200 transition cursor-pointer">
+            ⚡ Electro
+          </button>
+          <button data-preset="clear" class="preset-btn px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-red-900/50 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-300 transition cursor-pointer">
+            🧹 Hammasini tozalash
+          </button>
+        </div>
+
+        <!-- BPM Tempo Slider -->
+        <div class="flex items-center gap-2.5 bg-[#0e101b] px-3.5 py-1.5 rounded-xl border border-slate-800">
+          <span class="text-xs font-bold text-slate-400">Tezlik (BPM):</span>
+          <input id="bpmSlider" type="range" min="70" max="160" value="115" class="w-24 sm:w-32" />
+          <span id="bpmValueText" class="text-sm font-extrabold text-purple-400 w-8">115</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 1-QADAM: RITM YARATISH (DRUM PADS & EASY 16-STEP BEAT MAKER)          -->
+    <!-- ===================================================================== -->
+    <section class="bg-[#151726] border border-purple-500/25 rounded-3xl p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-purple-600/30 text-purple-300">1-QADAM</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">🥁 Ritm Yaratish (Baraban va Beat Maker)</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Pastdagi katta tugmalarni bosib baraban chaling yoki katakchalarni belgilab ritm tuzing</p>
+        </div>
+        <div class="flex items-center gap-2 bg-[#0e101b] px-3 py-2 rounded-xl border border-slate-800">
+          <span class="text-xs font-bold text-slate-300">Beat ovozi:</span>
+          <input id="drumVolSlider" type="range" min="0" max="100" value="95" class="w-24" />
+        </div>
+      </div>
+
+      <!-- 6 Big Drum Pads -->
+      <div id="drumPadsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-5">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Easy 16-Step Beat Grid -->
+      <div class="bg-[#0e101b] border border-slate-800 rounded-2xl p-3 overflow-x-auto">
+        <div id="beatSequencerGrid" class="min-w-[600px] flex flex-col gap-2">
+          <!-- 6 rows x 16 steps injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2-QADAM: MELODIYA CHALISH (6 INSTRUMENTS + BIG 3-OCTAVE PIANO)        -->
+    <!-- ===================================================================== -->
+    <section class="bg-[#151726] border border-cyan-500/25 rounded-3xl p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-600/30 text-cyan-300">2-QADAM</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">🎹 Melodiya Chalish (Pianino va Cholg‘ular)</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Cholg‘u asbobini tanlang va klavishlarni bosing. <strong class="text-red-400">YOZISH (REC)</strong> tugmasini bossangiz, chalgan kuyingiz saqlanadi!</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="recordedNotesBadge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-500/40 text-purple-300">
+            Yozilgan notalar: 0 ta
+          </span>
+          <button id="clearMelodyBtn" class="px-3.5 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-800/70 border border-red-500/40 text-xs font-bold text-red-300 transition cursor-pointer">
+            🗑 Melodiyani tozalash
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Big Instrument Selector Buttons -->
+      <div id="instrumentSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Piano Controls & Keyboard Hint -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-400">
+        <div>
+          Kompyuter klaviaturasi: <span class="text-cyan-300 font-bold">A, S, D, F, G, H, J, K, L</span> (oq klavishlar) • <span class="text-purple-300 font-bold">W, E, T, Y, U, O, P</span> (qora klavishlar)
+        </div>
+        <div class="flex items-center gap-2 bg-[#0e101b] px-3 py-1.5 rounded-xl border border-slate-800">
+          <span class="font-bold text-slate-300">Musiqa ovozi:</span>
+          <input id="melodyVolSlider" type="range" min="0" max="100" value="95" class="w-24" />
+        </div>
+      </div>
+
+      <!-- Scrollable 3-Octave Virtual Piano -->
+      <div class="overflow-x-auto pb-2">
+        <div id="pianoContainer" class="piano-wrap">
+          <!-- Keys generated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3-QADAM: EFFEKTLAR, SAQLASH VA WAV YUKLAB OLISH                       -->
+    <!-- ===================================================================== -->
+    <section class="bg-[#151726] border border-purple-500/25 rounded-3xl p-4 sm:p-6 shadow-xl">
+      <div class="mb-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-600/30 text-emerald-300">3-QADAM</span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">✨ Effektlar, Saqlash va Musiqani Yuklab Olish</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Musiqangizga chiroyli ovoz effektlarini qo‘shing va telefoningiz yoki kompyuteringizga saqlang</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 3 Simple Sound Effect Toggles -->
+        <div class="bg-[#0e101b] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <h3 class="text-sm font-extrabold text-purple-300 uppercase tracking-wide">🎚️ Ovoz Effektlari (Yoqish / O‘chirish)</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="fxEchoBtn" class="fx-toggle-btn p-3.5 rounded-2xl bg-[#181b2e] border-2 border-slate-700 text-left transition cursor-pointer">
+              <div class="text-xl mb-1">✨</div>
+              <div class="text-sm font-extrabold text-white">Exo (Reverb)</div>
+              <div id="fxEchoStatus" class="text-xs font-bold text-slate-400 mt-0.5">O‘CHIQ</div>
+            </button>
+
+            <button id="fxBoostBtn" class="fx-toggle-btn p-3.5 rounded-2xl bg-[#181b2e] border-2 border-slate-700 text-left transition cursor-pointer">
+              <div class="text-xl mb-1">🔥</div>
+              <div class="text-sm font-extrabold text-white">Kuchaytirish</div>
+              <div id="fxBoostStatus" class="text-xs font-bold text-slate-400 mt-0.5">O‘CHIQ</div>
+            </button>
+
+            <button id="fxChorusBtn" class="fx-toggle-btn p-3.5 rounded-2xl bg-[#181b2e] border-2 border-slate-700 text-left transition cursor-pointer">
+              <div class="text-xl mb-1">🌊</div>
+              <div class="text-sm font-extrabold text-white">Keng Ovoz</div>
+              <div id="fxChorusStatus" class="text-xs font-bold text-slate-400 mt-0.5">O‘CHIQ</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Save & Export WAV Actions -->
+        <div class="bg-[#0e101b] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <h3 class="text-sm font-extrabold text-cyan-300 uppercase tracking-wide">💾 Saqlash va Eksport</h3>
+          
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="songNameInput" type="text" value="Mening Musiqam 1" placeholder="Musiqa nomini yozing..." class="flex-1 bg-[#16192b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-cyan-400" />
+            <button id="saveLocalBtn" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm transition active:scale-95 cursor-pointer shrink-0">
+              💾 Saqlash
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="downloadWavBtn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-95 cursor-pointer">
+              ⬇ WAV yuklab olish (Audio)
+            </button>
+            <button id="openSavedBtn" class="py-3 px-4 rounded-xl bg-[#1a1d30] hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm transition cursor-pointer">
+              📂 Mening musiqalarim (<span id="savedCountBadge">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Songs Drawer (Hidden by default) -->
+      <div id="savedSongsDrawer" class="hidden mt-4 bg-[#0e101b] border border-purple-500/40 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-sm font-extrabold text-white">📂 Saqlangan Musiqalar Ro‘yxati</h4>
+          <button id="closeSavedBtn" class="text-xs text-slate-400 hover:text-white font-bold px-2 py-1 cursor-pointer">Yopish ✕</button>
+        </div>
+        <div id="savedSongsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MUSIC STUDIO — LOUD, CLEAR & SIMPLE WEB AUDIO ENGINE
+     * ============================================================================
+     */
+
+    // 1. 6 EASY INSTRUMENTS
+    const INSTRUMENTS = [
+      { id: 'piano',  name: 'Pianino',    icon: '🎹', desc: 'Klassik pianino' },
+      { id: 'guitar', name: 'Gitara',     icon: '🎸', desc: 'Akustik torli' },
+      { id: 'bass',   name: 'Bas (Bass)', icon: '🔊', desc: 'Chuqur bas ovoz' },
+      { id: 'violin', name: 'Skripka',    icon: '🎻', desc: 'Mayin kamonli' },
+      { id: 'synth',  name: 'Sintezator', icon: '⚡', desc: 'Zamonaviy neon' },
+      { id: 'flute',  name: 'Fleyta',     icon: '🎷', desc: 'Yengil nay ovozi' }
+    ];
+
+    // 2. 6 PUNCHY DRUM SOUNDS
+    const DRUMS = [
+      { id: 'kick',   name: 'Kick',   sub: 'Zarba',    icon: '💥', color: 'from-purple-600 to-indigo-600' },
+      { id: 'snare',  name: 'Snare',  sub: 'Baraban',  icon: '🥁', color: 'from-cyan-500 to-blue-600' },
+      { id: 'hihat',  name: 'Hi-Hat', sub: 'Tarelka',  icon: '🔔', color: 'from-amber-500 to-orange-600' },
+      { id: 'clap',   name: 'Clap',   sub: 'Qarsak',   icon: '👏', color: 'from-pink-500 to-rose-600' },
+      { id: 'tom',    name: 'Tom',    sub: 'O‘rta',    icon: '🪘', color: 'from-emerald-500 to-teal-600' },
+      { id: 'cymbal', name: 'Cymbal', sub: 'Chaqmoq',  icon: '✨', color: 'from-violet-500 to-purple-700' }
+    ];
+
+    // 3. SOLFEGE LABELS & KEYBOARD SHORTCUTS (3 Octaves: C3=48 to B5=83)
+    const SOLFEGE = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'Lya', 'Lya#', 'Si'];
+    const KEY_SHORTCUTS = {
+      'a': 12, 'w': 13, 's': 14, 'e': 15, 'd': 16, 'f': 17, 't': 18,
+      'g': 19, 'y': 20, 'h': 21, 'u': 22, 'j': 23, 'k': 24, 'o': 25, 'l': 26, 'p': 27
+    };
+
+    // 4. APPLICATION STATE (32 steps = 2 bars loop so melodies feel musical and easy)
+    const TOTAL_STEPS = 32;
+    const state = {
+      bpm: 115,
+      masterVol: 0.95,
+      drumVol: 0.95,
+      melodyVol: 0.95,
+      activeInstrument: 'piano',
+      isPlaying: false,
+      isRecording: false,
+      currentStep: 0,
+      // 6 drums x 16 steps (repeats twice across 32 steps)
+      drumGrid: Array.from({ length: 6 }, () => Array(16).fill(false)),
+      // Recorded melody notes: { step: 0..31, midi: 48..83, instrument: 'piano', duration: 2 }
+      melodyNotes: [],
+      // 3 Simple FX toggles
+      fx: {
+        echo: false,
+        boost: false,
+        chorus: false
+      }
+    };
+
+    // ============================================================================
+    // WEB AUDIO API ENGINE (HIGH-VOLUME COMPRESSED MASTER BUS)
+    // ============================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let compressor = null;
+    let analyser = null;
+    let fxBus = null;
+    let fxNodes = {};
+    let noiseBuffer = null;
+
+    function unlockAndInitAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        // Create crisp white noise buffer for Snare, Hi-Hat, Clap, Cymbal
+        const len = audioCtx.sampleRate * 2;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const out = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          out[i] = Math.random() * 2 - 1;
+        }
+
+        // Master Limiter/Compressor so sounds are LOUD, punchy, and never clip/distort
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.15;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.masterVol * 1.35; // Loud clean output boost
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+
+        // Build Simple FX Chain: fxBus -> Boost -> Dry + Echo + Chorus -> Compressor -> MasterGain -> Speakers
+        fxBus = audioCtx.createGain();
+
+        // 1. Boost (Warm Low-End + Saturation)
+        const bassFilter = audioCtx.createBiquadFilter();
+        bassFilter.type = 'lowshelf';
+        bassFilter.frequency.value = 180;
+        bassFilter.gain.value = 0;
+
+        // 2. Echo (Stereo Delay)
+        const echoDelay = audioCtx.createDelay(1.0);
+        echoDelay.delayTime.value = 0.28;
+        const echoFeedback = audioCtx.createGain();
+        echoFeedback.gain.value = 0.38;
+        const echoWet = audioCtx.createGain();
+        echoWet.gain.value = 0;
+        echoDelay.connect(echoFeedback);
+        echoFeedback.connect(echoDelay);
+        echoDelay.connect(echoWet);
+
+        // 3. Chorus (Wide Stereo Detune)
+        const chorusDelay = audioCtx.createDelay();
+        chorusDelay.delayTime.value = 0.022;
+        const chorusLfo = audioCtx.createOscillator();
+        chorusLfo.frequency.value = 2.2;
+        const chorusDepth = audioCtx.createGain();
+        chorusDepth.gain.value = 0;
+        chorusLfo.connect(chorusDepth);
+        chorusDepth.connect(chorusDelay.delayTime);
+        chorusLfo.start();
+        const chorusWet = audioCtx.createGain();
+        chorusWet.gain.value = 0;
+
+        // Connect routing
+        fxBus.connect(bassFilter);
+        bassFilter.connect(compressor); // Dry signal
+
+        bassFilter.connect(echoDelay);
+        echoWet.connect(compressor);
+
+        bassFilter.connect(chorusDelay);
+        chorusDelay.connect(chorusWet);
+        chorusWet.connect(compressor);
+
+        compressor.connect(masterGain);
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        fxNodes = { bassFilter, echoWet, chorusDepth, chorusWet };
+        applyFxState();
+        startVisualizer();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // Hide top unlock banner smoothly once active
+      const banner = document.getElementById('audioUnlockBanner');
+      if (banner && audioCtx.state === 'running') {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function applyFxState() {
+      if (!audioCtx || !fxNodes.bassFilter) return;
+      const now = audioCtx.currentTime;
+      fxNodes.echoWet.gain.setTargetAtTime(state.fx.echo ? 0.55 : 0, now, 0.02);
+      fxNodes.bassFilter.gain.setTargetAtTime(state.fx.boost ? 9 : 0, now, 0.02);
+      fxNodes.chorusDepth.gain.setTargetAtTime(state.fx.chorus ? 0.006 : 0, now, 0.02);
+      fxNodes.chorusWet.gain.setTargetAtTime(state.fx.chorus ? 0.65 : 0, now, 0.02);
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    // ============================================================================
+    // LOUD & CLEAR INSTRUMENT SYNTHESIS (Works Live & Offline WAV Render)
+    // ============================================================================
+    function playInstrumentTone(ctx, dest, instId, midi, time, durSec, vol) {
+      const freq = midiToFreq(midi);
+      const gain = ctx.createGain();
+      gain.connect(dest);
+      const dur = Math.max(0.18, durSec);
+
+      if (instId === 'piano') {
+        // Rich, bright Grand Piano
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * 7, time);
+        filter.frequency.exponentialRampToValueAtTime(freq * 1.5, time + dur + 0.35);
+        filter.connect(gain);
+
+        const o1 = ctx.createOscillator();
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, time);
+
+        const o2 = ctx.createOscillator();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2, time);
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.45;
+
+        o1.connect(filter);
+        o2.connect(g2); g2.connect(filter);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.9, time + 0.01);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.35, time + dur * 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.45);
+
+        o1.start(time); o2.start(time);
+        o1.stop(time + dur + 0.5); o2.stop(time + dur + 0.5);
+
+      } else if (instId === 'guitar') {
+        // Plucky Acoustic Guitar
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 3.5;
+        filter.frequency.setValueAtTime(freq * 8, time);
+        filter.frequency.exponentialRampToValueAtTime(freq * 1.2, time + 0.4);
+        filter.connect(gain);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+        osc.connect(filter);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.8, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.4);
+
+        osc.start(time);
+        osc.stop(time + dur + 0.45);
+
+      } else if (instId === 'bass') {
+        // Deep Punchy Bass (shifted down 1 octave for full sub power if high)
+        const bassFreq = freq > 260 ? freq / 2 : freq;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 4;
+        filter.frequency.setValueAtTime(bassFreq * 5, time);
+        filter.frequency.exponentialRampToValueAtTime(bassFreq * 1.4, time + 0.25);
+        filter.connect(gain);
+
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(bassFreq, time);
+
+        const saw = ctx.createOscillator();
+        saw.type = 'sawtooth';
+        saw.frequency.setValueAtTime(bassFreq, time);
+        const sawG = ctx.createGain();
+        sawG.gain.value = 0.55;
+
+        sub.connect(gain);
+        saw.connect(sawG); sawG.connect(filter);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 1.0, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.25);
+
+        sub.start(time); saw.start(time);
+        sub.stop(time + dur + 0.3); saw.stop(time + dur + 0.3);
+
+      } else if (instId === 'violin') {
+        // Expressive Bowed Violin with Vibrato
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2800, time);
+        filter.connect(gain);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        const vib = ctx.createOscillator();
+        vib.frequency.value = 5.5;
+        const vibG = ctx.createGain();
+        vibG.gain.value = freq * 0.015;
+        vib.connect(vibG);
+        vibG.connect(osc.frequency);
+
+        osc.connect(filter);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.72, time + 0.11);
+        gain.gain.setValueAtTime(vol * 0.68, time + dur);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.3);
+
+        osc.start(time); vib.start(time);
+        osc.stop(time + dur + 0.35); vib.stop(time + dur + 0.35);
+
+      } else if (instId === 'synth') {
+        // Bright Neon Lead Synth
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 4.5;
+        filter.frequency.setValueAtTime(freq * 6, time);
+        filter.frequency.exponentialRampToValueAtTime(freq * 2, time + dur + 0.2);
+        filter.connect(gain);
+
+        const o1 = ctx.createOscillator();
+        o1.type = 'sawtooth';
+        o1.frequency.setValueAtTime(freq, time);
+        o1.detune.value = -9;
+
+        const o2 = ctx.createOscillator();
+        o2.type = 'square';
+        o2.frequency.setValueAtTime(freq, time);
+        o2.detune.value = 9;
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.4;
+
+        o1.connect(filter);
+        o2.connect(g2); g2.connect(filter);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.68, time + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.3);
+
+        o1.start(time); o2.start(time);
+        o1.stop(time + dur + 0.35); o2.stop(time + dur + 0.35);
+
+      } else if (instId === 'flute') {
+        // Warm Smooth Flute
+        const o1 = ctx.createOscillator();
+        o1.type = 'sine';
+        o1.frequency.setValueAtTime(freq, time);
+
+        const o2 = ctx.createOscillator();
+        o2.type = 'triangle';
+        o2.frequency.setValueAtTime(freq * 2, time);
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.18;
+
+        const vib = ctx.createOscillator();
+        vib.frequency.value = 5.0;
+        const vibG = ctx.createGain();
+        vibG.gain.value = freq * 0.01;
+        vib.connect(vibG);
+        vibG.connect(o1.frequency);
+
+        o1.connect(gain);
+        o2.connect(g2); g2.connect(gain);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.85, time + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.25);
+
+        o1.start(time); o2.start(time); vib.start(time);
+        o1.stop(time + dur + 0.3); o2.stop(time + dur + 0.3); vib.stop(time + dur + 0.3);
+      }
+    }
+
+    // ============================================================================
+    // PUNCHY 6-CHANNEL DRUM SYNTHESIS
+    // ============================================================================
+    function playDrumTone(ctx, dest, drumId, time, vol, customNoise = null) {
+      const nBuf = customNoise || noiseBuffer;
+      const gain = ctx.createGain();
+      gain.connect(dest);
+
+      if (drumId === 'kick') {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, time);
+        osc.frequency.exponentialRampToValueAtTime(40, time + 0.13);
+        osc.connect(gain);
+
+        gain.gain.setValueAtTime(vol * 1.25, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.35);
+        osc.start(time);
+        osc.stop(time + 0.38);
+
+      } else if (drumId === 'snare') {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, time);
+        osc.frequency.exponentialRampToValueAtTime(95, time + 0.09);
+        const tg = ctx.createGain();
+        tg.gain.setValueAtTime(vol * 0.85, time);
+        tg.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        osc.connect(tg); tg.connect(dest);
+        osc.start(time); osc.stop(time + 0.17);
+
+        if (nBuf) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = nBuf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 1000;
+          noise.connect(filter); filter.connect(gain);
+
+          gain.gain.setValueAtTime(vol * 1.0, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+          noise.start(time); noise.stop(time + 0.24);
+        }
+
+      } else if (drumId === 'hihat') {
+        if (!nBuf) return;
+        const noise = ctx.createBufferSource();
+        noise.buffer = nBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6000;
+        noise.connect(filter); filter.connect(gain);
+
+        gain.gain.setValueAtTime(vol * 0.75, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
+        noise.start(time); noise.stop(time + 0.09);
+
+      } else if (drumId === 'clap') {
+        if (!nBuf) return;
+        const noise = ctx.createBufferSource();
+        noise.buffer = nBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1500;
+        filter.Q.value = 1.1;
+        noise.connect(filter); filter.connect(gain);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 1.0, time + 0.005);
+        gain.gain.linearRampToValueAtTime(0.15, time + 0.016);
+        gain.gain.linearRampToValueAtTime(vol * 1.05, time + 0.026);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+        noise.start(time); noise.stop(time + 0.26);
+
+      } else if (drumId === 'tom') {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(195, time);
+        osc.frequency.exponentialRampToValueAtTime(75, time + 0.22);
+        osc.connect(gain);
+
+        gain.gain.setValueAtTime(vol * 1.05, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+        osc.start(time); osc.stop(time + 0.3);
+
+      } else if (drumId === 'cymbal') {
+        if (!nBuf) return;
+        const noise = ctx.createBufferSource();
+        noise.buffer = nBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 3600;
+        noise.connect(filter); filter.connect(gain);
+
+        gain.gain.setValueAtTime(vol * 0.85, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.75);
+        noise.start(time); noise.stop(time + 0.8);
+      }
+    }
+
+    // ============================================================================
+    // PLAYBACK & ONE-BUTTON RECORDING SEQUENCER
+    // ============================================================================
+    let stepTimer = null;
+    let nextNoteTime = 0;
+
+    function getStepSec() {
+      return (60 / state.bpm) / 4; // 16th note step
+    }
+
+    function startPlayback() {
+      unlockAndInitAudio();
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      nextNoteTime = audioCtx.currentTime + 0.02;
+      updateTransportUI();
+      runScheduler();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      state.isRecording = false;
+      clearTimeout(stepTimer);
+      state.currentStep = 0;
+      updateTransportUI();
+      highlightPlayhead(-1);
+    }
+
+    function runScheduler() {
+      if (!state.isPlaying) return;
+      while (nextNoteTime < audioCtx.currentTime + 0.1) {
+        triggerStep(state.currentStep, nextNoteTime);
+        nextNoteTime += getStepSec();
+        state.currentStep = (state.currentStep + 1) % TOTAL_STEPS;
+      }
+      stepTimer = setTimeout(runScheduler, 20);
+    }
+
+    function triggerStep(stepIdx, time) {
+      const step16 = stepIdx % 16;
+      const stepDur = getStepSec();
+
+      // 1. Play active Drums
+      for (let r = 0; r < 6; r++) {
+        if (state.drumGrid[r][step16]) {
+          playDrumTone(audioCtx, fxBus, DRUMS[r].id, time, state.drumVol);
+        }
+      }
+
+      // 2. Play recorded Melody Notes
+      state.melodyNotes.forEach(note => {
+        if (note.step === stepIdx) {
+          const noteDur = (note.duration || 2) * stepDur;
+          playInstrumentTone(audioCtx, fxBus, note.instrument, note.midi, time, noteDur, state.melodyVol);
+        }
+      });
+
+      // 3. Visual Playhead sync
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (state.isPlaying) highlightPlayhead(step16);
+      }, delayMs);
+    }
+
+    function highlightPlayhead(step16) {
+      document.querySelectorAll('.beat-cell').forEach(cell => {
+        const s = parseInt(cell.dataset.step, 10);
+        cell.classList.toggle('playing', step16 >= 0 && s === step16);
+      });
+    }
+
+    function updateTransportUI() {
+      const btn = document.getElementById('playStopBtn');
+      const icon = document.getElementById('playStopIcon');
+      const label = document.getElementById('playStopLabel');
+
+      if (state.isPlaying) {
+        btn.className = 'px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm sm:text-base flex items-center gap-2 shadow-lg shadow-amber-500/30 transition active:scale-95 cursor-pointer';
+        icon.textContent = '⏹';
+        label.textContent = 'STOP (To‘xtatish)';
+      } else {
+        btn.className = 'px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base flex items-center gap-2 shadow-lg shadow-emerald-500/30 transition active:scale-95 cursor-pointer';
+        icon.textContent = '▶';
+        label.textContent = 'PLAY (Eshitish)';
+      }
+
+      const recBtn = document.getElementById('recordBtn');
+      const recLabel = document.getElementById('recordLabel');
+      if (state.isRecording) {
+        recBtn.className = 'px-5 py-3 rounded-2xl bg-red-600 text-white border-2 border-red-300 font-extrabold text-sm sm:text-base flex items-center gap-2 rec-pulse cursor-pointer';
+        recLabel.textContent = 'YOZILMOQDA...';
+      } else {
+        recBtn.className = 'px-5 py-3 rounded-2xl bg-[#1e2136] hover:bg-red-950/80 border-2 border-red-500/50 text-red-400 font-extrabold text-sm sm:text-base flex items-center gap-2 transition active:scale-95 cursor-pointer';
+        recLabel.textContent = 'YOZISH (REC)';
+      }
+    }
+
+    // ============================================================================
+    // LIVE INTERACTION: PIANO KEYS & DRUM PADS
+    // ============================================================================
+    function triggerLivePianoKey(midi) {
+      unlockAndInitAudio();
+      playInstrumentTone(audioCtx, fxBus, state.activeInstrument, midi, audioCtx.currentTime, 0.55, state.melodyVol);
+
+      // Animate key
+      const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+      if (keyEl) {
+        keyEl.classList.add('active');
+        setTimeout(() => keyEl.classList.remove('active'), 220);
+      }
+
+      // If Recording Mode is active, save note onto current step!
+      if (state.isRecording) {
+        const recStep = state.isPlaying ? state.currentStep : 0;
+        // Replace if same step & same pitch already exists
+        state.melodyNotes = state.melodyNotes.filter(n => !(n.step === recStep && n.midi === midi));
+        state.melodyNotes.push({
+          step: recStep,
+          midi: midi,
+          instrument: state.activeInstrument,
+          duration: 2
+        });
+        updateRecordedBadge();
+      }
+    }
+
+    function triggerLiveDrumPad(drumIdx) {
+      unlockAndInitAudio();
+      const drum = DRUMS[drumIdx];
+      playDrumTone(audioCtx, fxBus, drum.id, audioCtx.currentTime, state.drumVol);
+
+      const pad = document.getElementById(`pad-${drumIdx}`);
+      if (pad) {
+        pad.classList.add('hit');
+        setTimeout(() => pad.classList.remove('hit'), 140);
+      }
+
+      // If recording while playing, also record drum hit into the beat grid
+      if (state.isRecording && state.isPlaying) {
+        const s16 = state.currentStep % 16;
+        state.drumGrid[drumIdx][s16] = true;
+        renderBeatGrid();
+      }
+    }
+
+    // ============================================================================
+    // UI RENDERERS
+    // ============================================================================
+    function renderDrumPads() {
+      const grid = document.getElementById('drumPadsGrid');
+      grid.innerHTML = '';
+      DRUMS.forEach((d, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `pad-${idx}`;
+        btn.className = `drum-pad rounded-2xl bg-gradient-to-br ${d.color} p-[2px] shadow-lg cursor-pointer text-left`;
+        btn.innerHTML = `
+          <div class="w-full h-full bg-[#121422]/90 hover:bg-[#181b2e]/80 rounded-[14px] p-3 flex items-center gap-3">
+            <span class="text-2xl">${d.icon}</span>
+            <div>
+              <div class="text-sm font-extrabold text-white">${d.name}</div>
+              <div class="text-[11px] text-slate-300">${d.sub} (${idx + 1})</div>
+            </div>
+          </div>
+        `;
+        btn.addEventListener('mousedown', () => triggerLiveDrumPad(idx));
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          triggerLiveDrumPad(idx);
+        }, { passive: false });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBeatGrid() {
+      const container = document.getElementById('beatSequencerGrid');
+      container.innerHTML = '';
+
+      DRUMS.forEach((d, rIdx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+
+        const label = document.createElement('button');
+        label.className = 'w-24 shrink-0 text-left px-2.5 py-1.5 rounded-xl bg-[#16192b] hover:bg-purple-900/40 text-xs font-extrabold text-slate-200 flex items-center gap-1.5 cursor-pointer';
+        label.innerHTML = `<span>${d.icon}</span><span>${d.name}</span>`;
+        label.onclick = () => triggerLiveDrumPad(rIdx);
+        row.appendChild(label);
+
+        const cells = document.createElement('div');
+        cells.className = 'grid grid-cols-16 gap-1.5 flex-1';
+
+        for (let s = 0; s < 16; s++) {
+          const active = state.drumGrid[rIdx][s];
+          const isGroupStart = s % 4 === 0;
+          const cell = document.createElement('button');
+          cell.dataset.step = s;
+          cell.className = `beat-cell h-8 rounded-lg border cursor-pointer ${
+            active
+              ? 'bg-gradient-to-br from-purple-500 to-cyan-400 border-white shadow-[0_0_10px_rgba(6,182,212,0.65)]'
+              : isGroupStart
+                ? 'bg-[#1c2036] border-slate-700 hover:border-purple-400'
+                : 'bg-[#131626] border-slate-800 hover:border-purple-400'
+          }`;
+          cell.onclick = () => {
+            state.drumGrid[rIdx][s] = !state.drumGrid[rIdx][s];
+            if (state.drumGrid[rIdx][s]) triggerLiveDrumPad(rIdx);
+            else renderBeatGrid();
+          };
+          cells.appendChild(cell);
+        }
+
+        row.appendChild(cells);
+        container.appendChild(row);
+      });
+    }
+
+    function renderInstrumentButtons() {
+      const grid = document.getElementById('instrumentSelectorGrid');
+      grid.innerHTML = '';
+
+      INSTRUMENTS.forEach(inst => {
+        const selected = state.activeInstrument === inst.id;
+        const btn = document.createElement('button');
+        btn.className = `p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 cursor-pointer ${
+          selected
+            ? 'bg-gradient-to-r from-purple-600/35 to-cyan-600/35 border-cyan-400 shadow-lg shadow-cyan-500/20'
+            : 'bg-[#0e101b] hover:bg-[#191c2e] border-slate-800'
+        }`;
+        btn.innerHTML = `
+          <span class="text-2xl">${inst.icon}</span>
+          <div>
+            <div class="text-sm font-extrabold ${selected ? 'text-cyan-300' : 'text-white'}">${inst.name}</div>
+            <div class="text-[11px] text-slate-400">${inst.desc}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          state.activeInstrument = inst.id;
+          renderInstrumentButtons();
+          // Play quick preview note C4
+          triggerLivePianoKey(60);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderPiano() {
+      const container = document.getElementById('pianoContainer');
+      container.innerHTML = '';
+
+      const startMidi = 48; // C3
+      const totalKeys = 36; // 3 full octaves (C3 to B5)
+      const whiteKeys = [];
+
+      const offsetToShortcut = {};
+      Object.entries(KEY_SHORTCUTS).forEach(([k, off]) => {
+        offsetToShortcut[off] = k.toUpperCase();
+      });
+
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i;
+        const solf = SOLFEGE[midi % 12];
+        if (!solf.includes('#')) {
+          whiteKeys.push({ midi, solf, offset: i });
+        }
+      }
+
+      whiteKeys.forEach(w => {
+        const key = document.createElement('div');
+        key.className = 'white-key';
+        key.dataset.midi = w.midi;
+        const sc = offsetToShortcut[w.offset] || '';
+        key.innerHTML = `
+          ${sc ? `<span class="text-[10px] font-extrabold text-purple-600 bg-purple-100 px-1.5 rounded mb-1">${sc}</span>` : ''}
+          <span class="text-xs font-extrabold">${w.solf}</span>
+        `;
+        bindPianoKeyEvents(key, w.midi);
+        container.appendChild(key);
+      });
+
+      let whiteCount = 0;
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i;
+        const solf = SOLFEGE[midi % 12];
+        if (!solf.includes('#')) {
+          whiteCount++;
+        } else {
+          const bKey = document.createElement('div');
+          bKey.className = 'black-key';
+          bKey.dataset.midi = midi;
+          const leftPct = (whiteCount / whiteKeys.length) * 100 - 1.45;
+          bKey.style.left = `${leftPct}%`;
+          const sc = offsetToShortcut[i] || '';
+          bKey.innerHTML = sc ? `<span class="text-[10px] font-bold text-cyan-300">${sc}</span>` : '';
+          bindPianoKeyEvents(bKey, midi);
+          container.appendChild(bKey);
+        }
+      }
+    }
+
+    let isPointerDown = false;
+    window.addEventListener('mouseup', () => { isPointerDown = false; });
+
+    function bindPianoKeyEvents(el, midi) {
+      el.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isPointerDown = true;
+        triggerLivePianoKey(midi);
+      });
+      el.addEventListener('mouseenter', () => {
+        if (isPointerDown) triggerLivePianoKey(midi);
+      });
+      el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        triggerLivePianoKey(midi);
+      }, { passive: false });
+    }
+
+    function updateRecordedBadge() {
+      document.getElementById('recordedNotesBadge').textContent = `Yozilgan notalar: ${state.melodyNotes.length} ta`;
+    }
+
+    function updateFxButtonsUI() {
+      const map = [
+        { key: 'echo', btn: 'fxEchoBtn', status: 'fxEchoStatus', activeClass: 'border-purple-400 bg-purple-950/50' },
+        { key: 'boost', btn: 'fxBoostBtn', status: 'fxBoostStatus', activeClass: 'border-amber-400 bg-amber-950/40' },
+        { key: 'chorus', btn: 'fxChorusBtn', status: 'fxChorusStatus', activeClass: 'border-cyan-400 bg-cyan-950/40' }
+      ];
+      map.forEach(item => {
+        const enabled = state.fx[item.key];
+        const btnEl = document.getElementById(item.btn);
+        const stEl = document.getElementById(item.status);
+        btnEl.className = `fx-toggle-btn p-3.5 rounded-2xl border-2 text-left transition cursor-pointer ${
+          enabled ? item.activeClass : 'bg-[#181b2e] border-slate-700'
+        }`;
+        stEl.textContent = enabled ? 'YONIQ ✓' : 'O‘CHIQ';
+        stEl.className = `text-xs font-extrabold mt-0.5 ${enabled ? 'text-emerald-400' : 'text-slate-400'}`;
+      });
+    }
+
+    // ============================================================================
+    // STARTER PRESETS (POP, HIP-HOP, ELECTRO, CLEAR)
+    // ============================================================================
+    function loadStarterPreset(type) {
+      state.drumGrid = Array.from({ length: 6 }, () => Array(16).fill(false));
+      state.melodyNotes = [];
+
+      if (type === 'clear') {
+        renderBeatGrid();
+        updateRecordedBadge();
+        showToast('🧹 Barcha ritm va notalar tozalandi');
+        return;
+      }
+
+      if (type === 'pop') {
+        state.bpm = 115;
+        // Kick, Snare, Hi-Hat, Clap
+        [0, 5, 8, 10].forEach(s => state.drumGrid[0][s] = true);
+        [4, 12].forEach(s => state.drumGrid[1][s] = true);
+        [0, 2, 4, 6, 8, 10, 12, 14].forEach(s => state.drumGrid[2][s] = true);
+        [4, 12].forEach(s => state.drumGrid[3][s] = true);
+
+        // Catchy Piano Melody
+        state.melodyNotes = [
+          { step: 0, midi: 60, instrument: 'piano', duration: 2 },
+          { step: 3, midi: 64, instrument: 'piano', duration: 2 },
+          { step: 6, midi: 67, instrument: 'piano', duration: 2 },
+          { step: 8, midi: 69, instrument: 'piano', duration: 3 },
+          { step: 12, midi: 67, instrument: 'piano', duration: 3 },
+          { step: 16, midi: 65, instrument: 'piano', duration: 2 },
+          { step: 19, midi: 64, instrument: 'piano', duration: 2 },
+          { step: 22, midi: 62, instrument: 'piano', duration: 2 },
+          { step: 24, midi: 60, instrument: 'piano', duration: 6 },
+          // Bass notes
+          { step: 0, midi: 48, instrument: 'bass', duration: 6 },
+          { step: 8, midi: 53, instrument: 'bass', duration: 6 },
+          { step: 16, midi: 55, instrument: 'bass', duration: 6 },
+          { step: 24, midi: 48, instrument: 'bass', duration: 6 }
+        ];
+        showToast('🔥 Pop Beat yuklandi! PLAY tugmasini bosing.');
+
+      } else if (type === 'hiphop') {
+        state.bpm = 92;
+        [0, 3, 7, 10].forEach(s => state.drumGrid[0][s] = true);
+        [4, 12].forEach(s => state.drumGrid[1][s] = true);
+        [0, 2, 4, 6, 8, 10, 12, 14].forEach(s => state.drumGrid[2][s] = true);
+
+        state.melodyNotes = [
+          { step: 0, midi: 57, instrument: 'guitar', duration: 4 },
+          { step: 4, midi: 60, instrument: 'guitar', duration: 4 },
+          { step: 8, midi: 64, instrument: 'guitar', duration: 4 },
+          { step: 12, midi: 62, instrument: 'guitar', duration: 4 },
+          { step: 16, midi: 57, instrument: 'guitar', duration: 4 },
+          { step: 20, midi: 60, instrument: 'guitar', duration: 4 },
+          { step: 24, midi: 67, instrument: 'guitar', duration: 6 },
+          { step: 0, midi: 45, instrument: 'bass', duration: 8 },
+          { step: 16, midi: 41, instrument: 'bass', duration: 8 }
+        ];
+        showToast('🎧 Hip-Hop ritmi yuklandi! PLAY tugmasini bosing.');
+
+      } else if (type === 'electro') {
+        state.bpm = 126;
+        [0, 4, 8, 12].forEach(s => state.drumGrid[0][s] = true);
+        [4, 12].forEach(s => state.drumGrid[3][s] = true);
+        [2, 6, 10, 14].forEach(s => state.drumGrid[2][s] = true);
+        state.drumGrid[5][0] = true;
+
+        state.melodyNotes = [
+          { step: 0, midi: 60, instrument: 'synth', duration: 2 },
+          { step: 2, midi: 63, instrument: 'synth', duration: 2 },
+          { step: 4, midi: 67, instrument: 'synth', duration: 2 },
+          { step: 6, midi: 70, instrument: 'synth', duration: 2 },
+          { step: 8, midi: 72, instrument: 'synth', duration: 4 },
+          { step: 12, midi: 70, instrument: 'synth', duration: 2 },
+          { step: 14, midi: 67, instrument: 'synth', duration: 2 },
+          { step: 16, midi: 65, instrument: 'synth', duration: 4 },
+          { step: 20, midi: 63, instrument: 'synth', duration: 4 },
+          { step: 24, midi: 60, instrument: 'synth', duration: 6 },
+          { step: 0, midi: 48, instrument: 'bass', duration: 4 },
+          { step: 8, midi: 51, instrument: 'bass', duration: 4 },
+          { step: 16, midi: 53, instrument: 'bass', duration: 4 },
+          { step: 24, midi: 48, instrument: 'bass', duration: 4 }
+        ];
+        showToast('⚡ Electro trek yuklandi! PLAY tugmasini bosing.');
+      }
+
+      document.getElementById('bpmSlider').value = state.bpm;
+      document.getElementById('bpmValueText').textContent = state.bpm;
+      renderBeatGrid();
+      updateRecordedBadge();
+    }
+
+    // ============================================================================
+    // LIVE AUDIO VISUALIZER
+    // ============================================================================
+    function startVisualizer() {
+      const canvas = document.getElementById('visualizerCanvas');
+      const ctx = canvas.getContext('2d');
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      function draw() {
+        requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(data);
+
+        ctx.fillStyle = '#090a11';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const bars = 24;
+        const barW = (canvas.width / bars) - 1.5;
+        for (let i = 0; i < bars; i++) {
+          const val = data[i] || 0;
+          const h = Math.max(3, (val / 255) * canvas.height);
+          const grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
+          grad.addColorStop(0, '#9333ea');
+          grad.addColorStop(1, '#22d3ee');
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * (barW + 1.5), canvas.height - h, barW, h);
+        }
+      }
+      draw();
+    }
+
+    // ============================================================================
+    // WAV AUDIO EXPORT (REAL OFFLINE RENDERING)
+    // ============================================================================
+    async function exportSongToWav() {
+      showToast('⏳ WAV audio tayyorlanmoqda...');
+      const stepDur = getStepSec();
+      const totalDur = TOTAL_STEPS * stepDur + 1.0;
+      const sampleRate = 44100;
+
+      const offlineCtx = new OfflineAudioContext(2, Math.ceil(sampleRate * totalDur), sampleRate);
+      const offNoise = offlineCtx.createBuffer(1, sampleRate * 2, sampleRate);
+      const nData = offNoise.getChannelData(0);
+      for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
+
+      const offGain = offlineCtx.createGain();
+      offGain.gain.value = state.masterVol * 1.2;
+      offGain.connect(offlineCtx.destination);
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        const time = step * stepDur;
+        const s16 = step % 16;
+
+        for (let r = 0; r < 6; r++) {
+          if (state.drumGrid[r][s16]) {
+            playDrumTone(offlineCtx, offGain, DRUMS[r].id, time, state.drumVol, offNoise);
+          }
+        }
+
+        state.melodyNotes.forEach(note => {
+          if (note.step === step) {
+            playInstrumentTone(offlineCtx, offGain, note.instrument, note.midi, time, (note.duration || 2) * stepDur, state.melodyVol);
+          }
+        });
+      }
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = bufferToWav(rendered);
+      const name = (document.getElementById('songNameInput').value.trim() || 'mening_musiqam').replace(/[^a-z0-9_\-\s]/gi, '_');
+
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${name}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('✅ WAV musiqa fayli yuklab olindi!');
+    }
+
+    function bufferToWav(buffer) {
+      const numCh = buffer.numberOfChannels;
+      const length = buffer.length * numCh * 2 + 44;
+      const arrayBuf = new ArrayBuffer(length);
+      const view = new DataView(arrayBuf);
+      let pos = 0;
+
+      const write16 = (d) => { view.setUint16(pos, d, true); pos += 2; };
+      const write32 = (d) => { view.setUint32(pos, d, true); pos += 4; };
+
+      write32(0x46464952);
+      write32(length - 8);
+      write32(0x45564157);
+      write32(0x20746d66);
+      write32(16);
+      write16(1);
+      write16(numCh);
+      write32(buffer.sampleRate);
+      write32(buffer.sampleRate * 2 * numCh);
+      write16(numCh * 2);
+      write16(16);
+      write32(0x61746164);
+      write32(length - pos - 4);
+
+      const channels = [];
+      for (let i = 0; i < numCh; i++) channels.push(buffer.getChannelData(i));
+
+      let offset = 0;
+      while (pos < length) {
+        for (let i = 0; i < numCh; i++) {
+          let s = Math.max(-1, Math.min(1, channels[i][offset]));
+          s = s < 0 ? s * 32768 : s * 32767;
+          view.setInt16(pos, s, true);
+          pos += 2;
+        }
+        offset++;
+      }
+      return new Blob([arrayBuf], { type: 'audio/wav' });
+    }
+
+    // ============================================================================
+    // LOCALSTORAGE SAVE / LOAD LIBRARY
+    // ============================================================================
+    const LS_KEY = 'music_studio_easy_songs_v1';
+
+    function getSavedSongs() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSongToStorage() {
+      const title = document.getElementById('songNameInput').value.trim() || 'Mening Musiqam';
+      const list = getSavedSongs();
+      const entry = {
+        id: Date.now().toString(),
+        title,
+        bpm: state.bpm,
+        drumGrid: state.drumGrid,
+        melodyNotes: state.melodyNotes,
+        fx: state.fx,
+        date: new Date().toLocaleDateString('uz-UZ')
+      };
+
+      const existing = list.findIndex(x => x.title.toLowerCase() === title.toLowerCase());
+      if (existing !== -1) list[existing] = entry;
+      else list.unshift(entry);
+
+      localStorage.setItem(LS_KEY, JSON.stringify(list));
+      updateSavedCount();
+      renderSavedSongsList();
+      showToast(`💾 "${title}" saqlandi!`);
+    }
+
+    function updateSavedCount() {
+      document.getElementById('savedCountBadge').textContent = getSavedSongs().length;
+    }
+
+    function renderSavedSongsList() {
+      const container = document.getElementById('savedSongsList');
+      const list = getSavedSongs();
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 col-span-full py-3">Hozircha saqlangan musiqalar yo‘q.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(song => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#151726] border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">${song.title}</div>
+            <div class="text-[11px] text-slate-400">${song.bpm} BPM • ${song.date}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="loadSavedSong('${song.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 text-xs font-bold cursor-pointer">Ochish</button>
+            <button onclick="deleteSavedSong('${song.id}')" class="px-2 py-1 rounded-lg bg-red-950/60 hover:bg-red-800/70 text-red-300 text-xs cursor-pointer">🗑</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.loadSavedSong = function(id) {
+      const song = getSavedSongs().find(s => s.id === id);
+      if (!song) return;
+      state.bpm = song.bpm;
+      state.drumGrid = song.drumGrid;
+      state.melodyNotes = song.melodyNotes || [];
+      if (song.fx) state.fx = song.fx;
+      document.getElementById('songNameInput').value = song.title;
+      document.getElementById('bpmSlider').value = song.bpm;
+      document.getElementById('bpmValueText').textContent = song.bpm;
+      renderBeatGrid();
+      updateRecordedBadge();
+      updateFxButtonsUI();
+      applyFxState();
+      showToast(`📂 "${song.title}" yuklandi!`);
+    };
+
+    window.deleteSavedSong = function(id) {
+      const filtered = getSavedSongs().filter(s => s.id !== id);
+      localStorage.setItem(LS_KEY, JSON.stringify(filtered));
+      updateSavedCount();
+      renderSavedSongsList();
+      showToast('Musiqa o‘chirildi');
+    };
+
+    function showToast(text) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'bg-[#1a1d32] border border-cyan-400/50 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl transition-opacity duration-300';
+      el.textContent = text;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // ============================================================================
+    // INITIALIZE APP & EVENT LISTENERS
+    // ============================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDrumPads();
+      renderBeatGrid();
+      renderInstrumentButtons();
+      renderPiano();
+      updateSavedCount();
+
+      // Load Pop Beat by default so pressing PLAY immediately produces a full song!
+      loadStarterPreset('pop');
+
+      // Unlock audio on ANY first interaction anywhere on the page
+      ['click', 'touchstart', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => unlockAndInitAudio(), { once: true });
+      });
+
+      document.getElementById('unlockAudioBtn').addEventListener('click', () => {
+        unlockAndInitAudio();
+        // Play pleasant welcome chord so user immediately hears loud sound
+        const now = audioCtx.currentTime;
+        [60, 64, 67, 72].forEach((m, i) => {
+          playInstrumentTone(audioCtx, fxBus, 'piano', m, now + i * 0.05, 0.6, 0.8);
+        });
+        showToast('🔊 Ovozlar yoqildi! Endi PLAY yoki pianinoni bosing.');
+      });
+
+      // Play / Stop Button
+      document.getElementById('playStopBtn').addEventListener('click', () => {
+        if (state.isPlaying) stopPlayback();
+        else startPlayback();
+      });
+
+      // Record Button
+      document.getElementById('recordBtn').addEventListener('click', () => {
+        unlockAndInitAudio();
+        state.isRecording = !state.isRecording;
+        updateTransportUI();
+        if (state.isRecording) {
+          if (!state.isPlaying) startPlayback();
+          showToast('🔴 Yozish boshlandi! Pianinoda chaling.');
+        } else {
+          showToast('✅ Yozish to‘xtatildi.');
+        }
+      });
+
+      // Starter Presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          unlockAndInitAudio();
+          loadStarterPreset(btn.dataset.preset);
+        });
+      });
+
+      // Sliders
+      document.getElementById('bpmSlider').addEventListener('input', (e) => {
+        state.bpm = parseInt(e.target.value, 10);
+        document.getElementById('bpmValueText').textContent = state.bpm;
+      });
+
+      document.getElementById('masterVolSlider').addEventListener('input', (e) => {
+        state.masterVol = parseInt(e.target.value, 10) / 100;
+        document.getElementById('masterVolText').textContent = `${e.target.value}%`;
+        if (masterGain) masterGain.gain.value = state.masterVol * 1.35;
+      });
+
+      document.getElementById('drumVolSlider').addEventListener('input', (e) => {
+        state.drumVol = parseInt(e.target.value, 10) / 100;
+      });
+
+      document.getElementById('melodyVolSlider').addEventListener('input', (e) => {
+        state.melodyVol = parseInt(e.target.value, 10) / 100;
+      });
+
+      // Clear Melody Button
+      document.getElementById('clearMelodyBtn').addEventListener('click', () => {
+        state.melodyNotes = [];
+        updateRecordedBadge();
+        showToast('🗑 Yozilgan melodiya tozalandi');
+      });
+
+      // 3 Simple FX Toggles
+      document.getElementById('fxEchoBtn').addEventListener('click', () => {
+        unlockAndInitAudio();
+        state.fx.echo = !state.fx.echo;
+        applyFxState();
+        updateFxButtonsUI();
+      });
+      document.getElementById('fxBoostBtn').addEventListener('click', () => {
+        unlockAndInitAudio();
+        state.fx.boost = !state.fx.boost;
+        applyFxState();
+        updateFxButtonsUI();
+      });
+      document.getElementById('fxChorusBtn').addEventListener('click', () => {
+        unlockAndInitAudio();
+        state.fx.chorus = !state.fx.chorus;
+        applyFxState();
+        updateFxButtonsUI();
+      });
+
+      // Save, Export WAV, Saved List
+      document.getElementById('saveLocalBtn').addEventListener('click', saveSongToStorage);
+      document.getElementById('downloadWavBtn').addEventListener('click', exportSongToWav);
+      document.getElementById('openSavedBtn').addEventListener('click', () => {
+        renderSavedSongsList();
+        document.getElementById('savedSongsDrawer').classList.remove('hidden');
+      });
+      document.getElementById('closeSavedBtn').addEventListener('click', () => {
+        document.getElementById('savedSongsDrawer').classList.add('hidden');
+      });
+
+      // Computer Keyboard Support
+      const activeKeys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const k = e.key.toLowerCase();
+        if (activeKeys.has(k)) return;
+        activeKeys.add(k);
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.isPlaying) stopPlayback();
+          else startPlayback();
+          return;
+        }
+
+        // Number keys 1..6 trigger Drum Pads
+        if (k >= '1' && k <= '6') {
+          triggerLiveDrumPad(parseInt(k, 10) - 1);
+          return;
+        }
+
+        // Piano keys
+        if (Object.prototype.hasOwnProperty.call(KEY_SHORTCUTS, k)) {
+          const midi = 48 + KEY_SHORTCUTS[k];
+          triggerLivePianoKey(midi);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        activeKeys.delete(e.key.toLowerCase());
+      });
+    });
+  </script>
+</body>
+</html>
